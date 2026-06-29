@@ -1,0 +1,9 @@
+# {{ ansible_managed }}
+# Hardening Framework — CIS Debian 13 v1.0.0, sección 6.2.3.x (Level 2)
+# Reglas cargadas con 'augenrules --load'. NO editar manualmente.
+# Grupo A (común) — todos los perfiles:
+{{ auditd_rules_common }}
+{% if auditd_include_high_volume | default(false) %}
+# Grupo B (alto volumen) — solo perfiles que lo habilitan (web_server):
+{{ auditd_rules_high_volume }}
+{% endif %}

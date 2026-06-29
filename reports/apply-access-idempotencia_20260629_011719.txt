@@ -1,0 +1,39 @@
+# IDEMPOTENCIA — 2ª corrida de 'access'
+# Host: 192.168.100.45 | Nivel: compatibility | Fecha: 2026-06-29 01:17:19
+# Esperado: changed=0 (todo ya en su sitio); handler validate sshd NO se dispara
+########################################################################
+
+PLAY [CIS Hardening Framework] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [192.168.100.45]
+
+TASK [common : CIS 5.1.1 | Permisos de /etc/ssh/sshd_config (0600 root:root)] ***
+ok: [192.168.100.45]
+
+TASK [common : SSH | Asegurar Include de /etc/ssh/sshd_config.d al inicio] *****
+ok: [192.168.100.45]
+
+TASK [common : CIS 5.1.x | Drop-in de configuración SSH endurecida] ************
+ok: [192.168.100.45]
+
+TASK [common : CIS 5.4.1.1/.2/.3 | Política de expiración en /etc/login.defs] ***
+ok: [192.168.100.45] => (item=PASS_MAX_DAYS = 365)
+ok: [192.168.100.45] => (item=PASS_MIN_DAYS = 1)
+ok: [192.168.100.45] => (item=PASS_WARN_AGE = 7)
+
+TASK [common : CIS 5.4.1.5 | INACTIVE para nuevas cuentas (/etc/default/useradd)] ***
+ok: [192.168.100.45]
+
+TASK [common : CIS 5.3.3.2.2 | pwquality minlen] *******************************
+ok: [192.168.100.45]
+
+TASK [common : CIS 5.3.3.2.3 | pwquality complexity (credits)] *****************
+ok: [192.168.100.45] => (item=dcredit = -1)
+ok: [192.168.100.45] => (item=ucredit = -1)
+ok: [192.168.100.45] => (item=lcredit = -1)
+ok: [192.168.100.45] => (item=ocredit = -1)
+
+PLAY RECAP *********************************************************************
+192.168.100.45             : ok=8    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

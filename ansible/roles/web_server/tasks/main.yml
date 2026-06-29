@@ -1,0 +1,9 @@
+---
+# Rol web_server — ajustes ADICIONALES sobre 'common' para servidores web.
+# El auditd Grupo B (alto volumen) NO se implementa aquí: se activa vía
+# group_vars/web_server.yml -> auditd_include_high_volume: true, que el template
+# audit.rules.j2 del rol common incluye condicionalmente.
+- name: "web_server | sin tasks adicionales en el MVP (auditd Grupo B vía flag)"
+  ansible.builtin.debug:
+    msg: "Perfil web_server: Grupo B de auditd habilitado por auditd_include_high_volume."
+  tags: [web_server]

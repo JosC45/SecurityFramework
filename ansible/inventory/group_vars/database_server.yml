@@ -1,0 +1,5 @@
+# Override para el perfil database_server.
+# Auditd: SOLO Grupo A (común). Grupo B EXCLUIDO.
+# Justificación: las reglas de alto volumen (perm_mod, access, mounts, delete)
+# degradan el I/O en una base de datos; se excluyen para no impactar rendimiento.
+auditd_include_high_volume: false

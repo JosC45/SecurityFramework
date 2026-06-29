@@ -1,0 +1,12 @@
+# VERIFICACIÓN — apply real 'services' (apt purge CIS 2.1.20/2.2.x), compatibility/generic
+# Host: 192.168.100.45 (Debian 13 trixie) | 2026-06-29
+
+RESULTADO: HOST YA CUMPLÍA (changed=0 failed=0).
+
+Paquetes objetivo (cis_removed_packages) y su estado (dpkg-query):
+  xinetd     -> no instalado
+  nis        -> not-installed
+  rsh-client -> no instalado
+  talk       -> no instalado
+  telnet     -> not-installed
+=> Nada que purgar. Idempotencia trivial. Sin riesgo (no se eliminó ningún paquete).

@@ -1,0 +1,22 @@
+---
+# Handlers del rol common.
+
+# auditd no admite 'systemctl restart' (RefuseManualStop). La forma soportada de
+# aplicar reglas de /etc/audit/rules.d/ es 'augenrules --load'. No hay módulo
+# builtin para esto, por eso se usa command (idempotente: recargar es seguro).
+- name: load audit rules
+  ansible.builtin.command: augenrules --load
+  changed_when: true
+
+# SSH: valida la configuración ANTES de recargar. Si 'sshd -t' falla, este handler
+# falla y 'reload sshd' (definido después) NO se ejecuta -> nunca se carga una
+# config rota. 'reload' (SIGHUP) no corta las conexiones establecidas.
+- name: validate sshd config
+  ansible.builtin.command: sshd -t
+  changed_when: false
+  notify: reload sshd
+
+- name: reload sshd
+  ansible.builtin.service:
+    name: ssh
+    state: reloaded

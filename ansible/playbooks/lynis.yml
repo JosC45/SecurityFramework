@@ -1,0 +1,27 @@
+---
+# Playbook de auditoría Lynis (pre/post hardening).
+# Ejecuta Lynis EN el target (vía Ansible) y trae /var/log/lynis-report.dat al
+# controlador con fetch, en lynis_fetch_dest/<host>/var/log/lynis-report.dat.
+# Coherente con la decisión de arquitectura: todo lo que toca el target pasa por Ansible.
+- name: Lynis audit
+  hosts: "{{ server_type | default('generic') }}"
+  become: true
+  vars:
+    lynis_fetch_dest: "{{ lynis_fetch_dest | mandatory }}"
+
+  tasks:
+    - name: "Lynis | Asegurar lynis instalado"
+      ansible.builtin.apt:
+        name: lynis
+        state: present
+        update_cache: true
+
+    - name: "Lynis | Ejecutar auditoría del sistema"
+      ansible.builtin.command: lynis audit system --no-colors --quiet
+      changed_when: false
+
+    - name: "Lynis | Traer el reporte .dat al controlador"
+      ansible.builtin.fetch:
+        src: /var/log/lynis-report.dat
+        dest: "{{ lynis_fetch_dest }}/"
+        flat: false

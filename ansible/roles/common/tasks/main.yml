@@ -1,0 +1,24 @@
+---
+# Rol common — controles CIS compartidos por TODOS los perfiles.
+# Las secciones se incorporan progresivamente (Fase 2), en el orden de harden.yml.
+
+- name: "common | CIS 1.x — Filesystem Configuration"
+  ansible.builtin.import_tasks: filesystem.yml
+
+- name: "common | CIS 2.x — Services"
+  ansible.builtin.import_tasks: services.yml
+
+- name: "common | CIS 3.x — Network (sysctl)"
+  ansible.builtin.import_tasks: network.yml
+
+- name: "common | CIS 4.1.x — Host firewall (ufw, condicional a manage_firewall)"
+  ansible.builtin.import_tasks: firewall.yml
+
+- name: "common | CIS 6.2.x — Logging/Auditing (auditd, L2)"
+  ansible.builtin.import_tasks: logging.yml
+
+- name: "common | CIS 5.x — Access/Auth (SSH, PAM, password)"
+  ansible.builtin.import_tasks: access.yml
+
+- name: "common | CIS 7.x — System Maintenance (permisos, UIDs)"
+  ansible.builtin.import_tasks: maintenance.yml

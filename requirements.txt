@@ -1,0 +1,4 @@
+# Dependencias Python del CLI (capa motor)
+# click: interfaz de línea de comandos con subcomandos y validación.
+# El resto del CLI usa solo stdlib (subprocess, json, pathlib, datetime).
+click>=8.1

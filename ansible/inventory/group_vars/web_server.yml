@@ -1,0 +1,5 @@
+# Override para el perfil web_server.
+# Auditd: Grupo A (común) + Grupo B (alto volumen I/O).
+# Justificación: un servidor web tolera el volumen de auditoría de cambios de
+# permisos, accesos denegados, montajes y borrados (decisión por perfil).
+auditd_include_high_volume: true

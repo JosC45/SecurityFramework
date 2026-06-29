@@ -1,0 +1,3 @@
+---
+# Defaults del rol common (override por group_vars).
+# Placeholder de Fase 1. Los valores efectivos viven en group_vars/all.yml.

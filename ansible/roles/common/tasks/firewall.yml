@@ -1,0 +1,79 @@
+---
+# CIS 4.1.x — Host based firewall (ufw)
+# SOLO se aplica si manage_firewall=true; si no, todo el bloque queda 'skipped'
+# (se refleja como tal en el reporte JSON). Implementado con comandos ufw para no
+# añadir la colección community.general.
+# ORDEN SEGURO: se permite SSH (22/tcp) ANTES de habilitar ufw, porque al habilitar
+# se vacían las cadenas y se perdería la conexión (el benchmark lo advierte).
+# Las tareas de configuración se gatean a que ufw esté instalado (ufw_status.rc==0):
+# en --check (donde apt no instala realmente) se saltan sin error; en un apply real
+# corren después de instalar ufw. Idempotencia: se consulta 'ufw status verbose'.
+
+- name: "CIS 4.1.x — Host firewall (ufw)"
+  when: manage_firewall | bool
+  tags: firewall
+  block:
+    - name: "CIS 4.1.1 | ufw instalado"
+      ansible.builtin.apt:
+        name: ufw
+        state: present
+      tags: [cis_4.1.1]
+
+    - name: "Firewall | Estado actual de ufw (idempotencia)"
+      ansible.builtin.command: ufw status verbose
+      register: ufw_status
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: "Firewall | Permitir SSH (22/tcp) ANTES de habilitar (anti-lockout)"
+      ansible.builtin.command: ufw allow proto tcp from any to any port 22
+      when:
+        - (ufw_status.rc | default(1)) == 0
+        - "'22/tcp' not in (ufw_status.stdout | default(''))"
+      changed_when: true
+
+    - name: "CIS 4.1.3 | Política por defecto incoming = deny"
+      ansible.builtin.command: ufw default deny incoming
+      when:
+        - (ufw_status.rc | default(1)) == 0
+        - "'deny (incoming)' not in (ufw_status.stdout | default(''))"
+      changed_when: true
+      tags: [cis_4.1.3]
+
+    - name: "CIS 4.1.4 | Política por defecto outgoing = allow"
+      ansible.builtin.command: ufw default allow outgoing
+      when:
+        - (ufw_status.rc | default(1)) == 0
+        - "'allow (outgoing)' not in (ufw_status.stdout | default(''))"
+      changed_when: true
+      tags: [cis_4.1.4]
+
+    - name: "CIS 4.1.5 | Política por defecto routed = deny"
+      ansible.builtin.command: ufw default deny routed
+      # 'ufw status verbose' muestra 'disabled (routed)' cuando ip_forward=0 (lo fija la
+      # sección network), no 'deny (routed)', aunque DEFAULT_FORWARD_POLICY="DROP" esté puesto.
+      # Ambos estados significan routing denegado => se tratan como ya conformes (idempotencia).
+      when:
+        - (ufw_status.rc | default(1)) == 0
+        - "'deny (routed)' not in (ufw_status.stdout | default(''))"
+        - "'disabled (routed)' not in (ufw_status.stdout | default(''))"
+      changed_when: true
+      tags: [cis_4.1.5]
+
+    - name: "CIS 4.1.2 | ufw.service unmask + enabled + active"
+      ansible.builtin.systemd:
+        name: ufw
+        enabled: true
+        state: started
+        masked: false
+      when: (ufw_status.rc | default(1)) == 0
+      tags: [cis_4.1.2]
+
+    - name: "CIS 4.1.2 | Habilitar ufw (--force enable, no interactivo)"
+      ansible.builtin.command: ufw --force enable
+      when:
+        - (ufw_status.rc | default(1)) == 0
+        - "'Status: active' not in (ufw_status.stdout | default(''))"
+      changed_when: true
+      tags: [cis_4.1.2]

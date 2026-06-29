@@ -1,0 +1,142 @@
+# ================================================
+# HARDENING FRAMEWORK — Variables globales y defaults
+# ================================================
+# Fuente de verdad de IDs/valores: CONTROLS_SPEC.md (CIS Debian 13 v1.0.0).
+# Cada control que varía entre niveles usa un mapa {compatibility, hardening}
+# y se accede en los tasks como: {{ variable[enforcement_level] }}.
+# Los que no varían usan un valor fijo directo.
+
+# --- Control de ejecución ---
+enforcement_level: compatibility    # opciones: compatibility, hardening
+manage_firewall: false              # true = aplica reglas CIS de firewall (4.1.x)
+server_type: generic                # opciones: generic, web_server, database_server
+
+# --- SSH (CIS 5.1.x) ---
+cis_ssh_log_level:                  # 5.1.15 — nivel de log de sshd
+  compatibility: "INFO"
+  hardening: "VERBOSE"
+cis_ssh_max_auth_tries:            # 5.1.17 — intentos de auth por conexión
+  compatibility: 6
+  hardening: 3
+cis_ssh_permit_root_login:         # 5.1.21 — login de root por SSH
+  compatibility: "prohibit-password"
+  hardening: "no"
+cis_ssh_login_grace_time:          # 5.1.14 — segundos para autenticarse
+  compatibility: 120
+  hardening: 60
+cis_ssh_client_alive_interval:     # 5.1.7 — keepalive (segundos); CIS exige > 0
+  compatibility: 600
+  hardening: 15                     # ejemplo del benchmark (15*3 ≈ 45s timeout)
+cis_ssh_client_alive_count_max:    # 5.1.7 — CIS exige > 0 (0 desactiva el timeout)
+  compatibility: 3
+  hardening: 3
+
+# --- Password aging (CIS 5.4.1.x — /etc/login.defs) ---
+cis_pass_max_days:                 # 5.4.1.1 — expiración de contraseña
+  compatibility: 365
+  hardening: 90
+cis_pass_min_days:                 # 5.4.1.2 (Manual) — días mínimos entre cambios
+  compatibility: 1
+  hardening: 7
+cis_pass_warn_age: 7               # 5.4.1.3 — aviso de expiración (igual en ambos)
+cis_pass_inactive:                 # 5.4.1.5 — días de inactividad antes de bloquear
+  compatibility: 60
+  hardening: 30
+
+# --- PAM pwquality (CIS 5.3.3.2.x — /etc/security/pwquality.conf) ---
+cis_pwquality_minlen:              # 5.3.3.2.2 — longitud mínima
+  compatibility: 8
+  hardening: 14
+cis_pwquality_dcredit: -1          # 5.3.3.2.3 (Manual, consolidado) — exige >=1 dígito
+cis_pwquality_ucredit: -1          # 5.3.3.2.3 — exige >=1 mayúscula
+cis_pwquality_lcredit: -1          # 5.3.3.2.3 — exige >=1 minúscula
+cis_pwquality_ocredit: -1          # 5.3.3.2.3 — exige >=1 carácter especial
+
+# --- Network (CIS 3.3.1.x — sysctl IPv4) ---
+# Donde v1.0.0 define conf.all y conf.default, se aplica el mismo valor a ambas.
+cis_ip_forward: 0                  # 3.3.1.1 — IP forwarding deshabilitado
+cis_send_redirects: 0              # 3.3.1.4 / 3.3.1.5 — no enviar ICMP redirects
+cis_accept_source_route: 0         # 3.3.1.14 / 3.3.1.15 — no aceptar source-routed
+cis_accept_redirects: 0            # 3.3.1.8 / 3.3.1.9 — no aceptar ICMP redirects
+cis_secure_redirects: 0            # 3.3.1.10 / 3.3.1.11 — no aceptar secure redirects
+cis_log_martians: 1                # 3.3.1.16 / 3.3.1.17 — registrar paquetes sospechosos
+cis_icmp_echo_ignore_broadcasts: 1 # 3.3.1.7 — ignorar ICMP broadcast
+cis_tcp_syncookies: 1              # 3.3.1.18 — TCP SYN cookies
+
+# --- Extensión del framework (NO es control CIS v1.0.0): deshabilitar IPv6 ---
+# v1.0.0 solo tiene 3.1.1 "IPv6 status identified" (Manual). Se conserva como
+# opción del framework por valor operativo, declarada fuera del benchmark.
+framework_disable_ipv6:
+  compatibility: 0                  # NO deshabilita
+  hardening: 1                      # deshabilita
+
+# --- Auditd (CIS 6.2.3.x — Level 2) ---
+# Varía por TIPO DE SERVIDOR (no por nivel). Grupo A siempre; Grupo B solo web_server.
+# Reglas transcritas del CIS Debian 13 v1.0.0 (sintaxis por syscall; -w deprecado).
+auditd_include_high_volume: false   # override en web_server.yml -> true
+
+# Grupo A — bajo volumen (TODOS los perfiles)
+auditd_rules_common: |
+  ## 6.2.3.4 time-change
+  -a always,exit -F arch=b64 -S adjtimex,settimeofday -k time-change
+  -a always,exit -F arch=b64 -S clock_settime -F a0=0x0 -k time-change
+  -a always,exit -F arch=b64 -S all -F path=/etc/localtime -F perm=wa -k time-change
+  ## 6.2.3.5 system-locale
+  -a always,exit -F arch=b64 -S sethostname,setdomainname -k system-locale
+  ## 6.2.3.6 issue
+  -a always,exit -F arch=b64 -S all -F path=/etc/issue -F perm=wa -k system-locale
+  -a always,exit -F arch=b64 -S all -F path=/etc/issue.net -F perm=wa -k system-locale
+  ## 6.2.3.7 hosts/hostname
+  -a always,exit -F arch=b64 -S all -F path=/etc/hosts -F perm=wa -k system-locale
+  -a always,exit -F arch=b64 -S all -F path=/etc/hostname -F perm=wa -k system-locale
+  ## 6.2.3.1 sudoers (scope)
+  -a always,exit -F arch=b64 -S all -F path=/etc/sudoers -F perm=wa -k scope
+  -a always,exit -F arch=b64 -S all -F dir=/etc/sudoers.d -F perm=wa -k scope
+  ## 6.2.3.12-15 identity
+  -a always,exit -F arch=b64 -S all -F path=/etc/group -F perm=wa -k identity
+  -a always,exit -F arch=b64 -S all -F path=/etc/passwd -F perm=wa -k identity
+  -a always,exit -F arch=b64 -S all -F path=/etc/gshadow -F perm=wa -k identity
+  -a always,exit -F arch=b64 -S all -F path=/etc/shadow -F perm=wa -k identity
+  -a always,exit -F arch=b64 -S all -F path=/etc/security/opasswd -F perm=wa -k identity
+  ## 6.2.3.22 session
+  -a always,exit -F arch=b64 -S all -F path=/var/run/utmp -F perm=wa -k session
+  -a always,exit -F arch=b64 -S all -F path=/var/log/wtmp -F perm=wa -k session
+  -a always,exit -F arch=b64 -S all -F path=/var/log/btmp -F perm=wa -k session
+  ## 6.2.3.23 logins
+  -a always,exit -F arch=b64 -S all -F path=/var/log/lastlog -F perm=wa -k logins
+  -a always,exit -F arch=b64 -S all -F path=/var/run/faillock -F perm=wa -k logins
+  ## 6.2.3.31 kernel modules
+  -a always,exit -F arch=b64 -S all -F path=/usr/bin/kmod -F perm=x -F auid>=1000 -F auid!=unset -k kernel_modules
+
+# Grupo B — alto volumen I/O (SOLO web_server; degrada I/O en BD)
+auditd_rules_high_volume: |
+  ## 6.2.3.18-20 perm_mod (DAC)
+  -a always,exit -F arch=b64 -S chmod,fchmod,fchmodat,fchmodat2 -F auid>=1000 -F auid!=unset -k perm_mod
+  -a always,exit -F arch=b64 -S chown,fchown,lchown,fchownat -F auid>=1000 -F auid!=unset -k perm_mod
+  -a always,exit -F arch=b64 -S setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr -F auid>=1000 -F auid!=unset -k perm_mod
+  ## 6.2.3.11 access
+  -a always,exit -F arch=b64 -S creat,open,openat,truncate,ftruncate -F exit=-EACCES -F auid>=1000 -F auid!=unset -k access
+  -a always,exit -F arch=b64 -S creat,open,openat,truncate,ftruncate -F exit=-EPERM -F auid>=1000 -F auid!=unset -k access
+  ## 6.2.3.21 mounts
+  -a always,exit -F arch=b64 -S mount -F auid>=1000 -F auid!=unset -k mounts
+  ## 6.2.3.24-25 delete
+  -a always,exit -F arch=b64 -S unlink,unlinkat -F auid>=1000 -F auid!=unset -k delete
+  -a always,exit -F arch=b64 -S rename,renameat,renameat2 -F auid>=1000 -F auid!=unset -k delete
+
+# --- Filesystems (CIS 1.1.1.x) ---
+cis_disabled_filesystems:          # blacklist en /etc/modprobe.d/ (install ... /bin/false)
+  - cramfs                         # 1.1.1.1
+  - freevxfs                       # 1.1.1.2
+  - hfs                            # 1.1.1.3
+  - hfsplus                        # 1.1.1.4
+  - jffs2                          # 1.1.1.5
+  - squashfs                       # 1.1.1.7
+  - udf                            # 1.1.1.8
+
+# --- Services (CIS 2.x) ---
+cis_removed_packages:              # apt purge (state: absent, purge: true)
+  - xinetd                         # 2.1.20
+  - nis                            # 2.2.1
+  - rsh-client                     # 2.2.2
+  - talk                           # 2.2.3
+  - telnet                         # 2.2.4

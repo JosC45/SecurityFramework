@@ -1,0 +1,39 @@
+# Dry-run (--check --diff) de la etiqueta 'filesystem'
+# Host: 192.168.100.45 (generic) | Fecha: 2026-06-28 23:47:09
+# NO se aplica ningún cambio; solo simulación.
+########################################################################
+
+
+PLAY [CIS Hardening Framework] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [192.168.100.45]
+
+TASK [common : CIS 1.1.1.x | Deshabilitar filesystems no usados en /etc/modprobe.d] ***
+--- before
++++ after: /home/Zeratul/.ansible/tmp/ansible-local-6211zwnf9z_a/tmpp0bsxpjs/cis-disabled-filesystems.conf.j2
+@@ -0,0 +1,18 @@
++# Ansible managed
++# Hardening Framework — CIS Debian 13 v1.0.0, 1.1.1.x
++# Deshabilita filesystems no usados. NO editar manualmente: gestionado por Ansible.
++# 'install <fs> /bin/false' impide cargar el módulo; 'blacklist <fs>' evita la auto-carga.
++install cramfs /bin/false
++blacklist cramfs
++install freevxfs /bin/false
++blacklist freevxfs
++install hfs /bin/false
++blacklist hfs
++install hfsplus /bin/false
++blacklist hfsplus
++install jffs2 /bin/false
++blacklist jffs2
++install squashfs /bin/false
++blacklist squashfs
++install udf /bin/false
++blacklist udf
+
+changed: [192.168.100.45]
+
+PLAY RECAP *********************************************************************
+192.168.100.45             : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

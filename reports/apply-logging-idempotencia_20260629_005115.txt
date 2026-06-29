@@ -1,0 +1,26 @@
+# IDEMPOTENCIA — 2ª corrida de 'logging'
+# Host: 192.168.100.45 | Fecha: 2026-06-29 00:51:15
+# Esperado: el archivo en 'ok' (changed=0); el handler 'load audit rules' NO debería
+# dispararse porque el archivo no cambió (no hay notify).
+########################################################################
+
+PLAY [CIS Hardening Framework] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [192.168.100.45]
+
+TASK [common : CIS 6.2.1.1 | auditd instalado] *********************************
+ok: [192.168.100.45]
+
+TASK [common : CIS 6.2.1.2 | auditd habilitado y activo] ***********************
+ok: [192.168.100.45]
+
+TASK [common : CIS 6.2.3.x | Asegurar /etc/audit/rules.d] **********************
+ok: [192.168.100.45]
+
+TASK [common : CIS 6.2.3.x | Desplegar reglas de auditoría (Grupo A + Grupo B si aplica)] ***
+ok: [192.168.100.45]
+
+PLAY RECAP *********************************************************************
+192.168.100.45             : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

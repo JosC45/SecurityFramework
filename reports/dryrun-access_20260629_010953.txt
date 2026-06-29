@@ -1,0 +1,132 @@
+# Dry-run (--check --diff) de la etiqueta 'access' (SSH 5.1.x + login.defs + pwquality)
+# Host: 192.168.100.45 (generic) | Nivel: compatibility | Fecha: 2026-06-29 01:09:53
+# NO se aplica ningún cambio; solo simulación.
+########################################################################
+
+
+PLAY [CIS Hardening Framework] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [192.168.100.45]
+
+TASK [common : CIS 5.1.1 | Permisos de /etc/ssh/sshd_config (0600 root:root)] ***
+--- before
++++ after
+@@ -1,4 +1,4 @@
+ {
+-    "mode": "0644",
++    "mode": "0600",
+     "path": "/etc/ssh/sshd_config"
+ }
+
+changed: [192.168.100.45]
+
+TASK [common : SSH | Asegurar Include de /etc/ssh/sshd_config.d al inicio] *****
+ok: [192.168.100.45]
+
+TASK [common : CIS 5.1.x | Drop-in de configuración SSH endurecida] ************
+--- before
++++ after: /home/Zeratul/.ansible/tmp/ansible-local-14053i_oafunq/tmpizl1cq64/sshd_cis.conf.j2
+@@ -0,0 +1,15 @@
++# Ansible managed
++# Hardening Framework — CIS Debian 13 v1.0.0, SSH Server (5.1.x)
++# Drop-in: sshd usa "primer valor gana", y el Include de sshd_config.d va al
++# inicio, por lo que estos valores tienen precedencia. NO editar manualmente.
++LogLevel INFO
++MaxAuthTries 6
++PermitRootLogin prohibit-password
++LoginGraceTime 120
++ClientAliveInterval 600
++ClientAliveCountMax 3
++IgnoreRhosts yes
++HostbasedAuthentication no
++PermitEmptyPasswords no
++PermitUserEnvironment no
++Banner /etc/issue.net
+
+changed: [192.168.100.45]
+
+TASK [common : CIS 5.4.1.1/.2/.3 | Política de expiración en /etc/login.defs] ***
+--- before: /etc/login.defs (content)
++++ after: /etc/login.defs (content)
+@@ -94,7 +94,7 @@
+ #	PASS_MIN_DAYS	Minimum number of days allowed between password changes.
+ #	PASS_WARN_AGE	Number of days warning given before a password expires.
+ #
+-PASS_MAX_DAYS	99999
++PASS_MAX_DAYS	365
+ PASS_MIN_DAYS	0
+ PASS_WARN_AGE	7
+ 
+
+changed: [192.168.100.45] => (item=PASS_MAX_DAYS = 365)
+--- before: /etc/login.defs (content)
++++ after: /etc/login.defs (content)
+@@ -95,7 +95,7 @@
+ #	PASS_WARN_AGE	Number of days warning given before a password expires.
+ #
+ PASS_MAX_DAYS	99999
+-PASS_MIN_DAYS	0
++PASS_MIN_DAYS	1
+ PASS_WARN_AGE	7
+ 
+ #
+
+changed: [192.168.100.45] => (item=PASS_MIN_DAYS = 1)
+ok: [192.168.100.45] => (item=PASS_WARN_AGE = 7)
+
+TASK [common : CIS 5.4.1.5 | INACTIVE para nuevas cuentas (/etc/default/useradd)] ***
+--- before: /etc/default/useradd (content)
++++ after: /etc/default/useradd (content)
+@@ -21,7 +21,7 @@
+ #
+ # The number of days after a password expires until the account 
+ # is permanently disabled
+-# INACTIVE=-1
++INACTIVE=60
+ #
+ # The default expire date
+ # EXPIRE=
+
+changed: [192.168.100.45]
+
+TASK [common : CIS 5.3.3.2.2 | pwquality minlen] *******************************
+--- before: /etc/security/pwquality.conf (content)
++++ after: /etc/security/pwquality.conf (content)
+@@ -0,0 +1 @@
++minlen = 8
+
+changed: [192.168.100.45]
+
+TASK [common : CIS 5.3.3.2.3 | pwquality complexity (credits)] *****************
+--- before: /etc/security/pwquality.conf (content)
++++ after: /etc/security/pwquality.conf (content)
+@@ -0,0 +1 @@
++dcredit = -1
+
+changed: [192.168.100.45] => (item=dcredit = -1)
+--- before: /etc/security/pwquality.conf (content)
++++ after: /etc/security/pwquality.conf (content)
+@@ -0,0 +1 @@
++ucredit = -1
+
+changed: [192.168.100.45] => (item=ucredit = -1)
+--- before: /etc/security/pwquality.conf (content)
++++ after: /etc/security/pwquality.conf (content)
+@@ -0,0 +1 @@
++lcredit = -1
+
+changed: [192.168.100.45] => (item=lcredit = -1)
+--- before: /etc/security/pwquality.conf (content)
++++ after: /etc/security/pwquality.conf (content)
+@@ -0,0 +1 @@
++ocredit = -1
+
+changed: [192.168.100.45] => (item=ocredit = -1)
+
+RUNNING HANDLER [common : validate sshd config] ********************************
+skipping: [192.168.100.45]
+
+PLAY RECAP *********************************************************************
+192.168.100.45             : ok=8    changed=6    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+

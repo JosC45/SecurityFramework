@@ -1,0 +1,18 @@
+---
+# CIS 2.x — Services
+# Igual en compatibility y hardening. Eliminar servicios/clientes inseguros no usados.
+# Un solo task con bucle sobre cis_removed_packages (group_vars). apt purge es
+# idempotente: si el paquete no está instalado, el task reporta 'ok' (no 'changed').
+
+- name: "CIS 2.x | Purgar servicios/clientes inseguros no usados"
+  ansible.builtin.apt:
+    name: "{{ cis_removed_packages }}"
+    state: absent
+    purge: true
+  tags:
+    - services
+    - cis_2.1.20   # xinetd
+    - cis_2.2.1    # nis
+    - cis_2.2.2    # rsh-client
+    - cis_2.2.3    # talk
+    - cis_2.2.4    # telnet

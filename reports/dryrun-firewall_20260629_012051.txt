@@ -1,0 +1,49 @@
+# Dry-run (--check --diff) de 'firewall' con manage_firewall=true (CIS 4.1.x, ufw)
+# Host: 192.168.100.45 (generic) | Fecha: 2026-06-29 01:20:51
+# NOTA: en --check, apt NO instala ufw => 'ufw status' falla => reglas 'skipped'.
+#       La secuencia real (allow 22 ANTES de enable) solo corre en el apply real.
+########################################################################
+
+
+PLAY [CIS Hardening Framework] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [192.168.100.45]
+
+TASK [common : CIS 4.1.1 | ufw instalado] **************************************
+The following package was automatically installed and is no longer required:
+  linux-image-6.12.88+deb13-amd64
+Use 'sudo apt autoremove' to remove it.
+The following additional packages will be installed:
+  iptables libip4tc2 libip6tc2
+Suggested packages:
+  firewalld rsyslog
+The following NEW packages will be installed:
+  iptables libip4tc2 libip6tc2 ufw
+0 upgraded, 4 newly installed, 0 to remove and 2 not upgraded.
+changed: [192.168.100.45]
+
+TASK [common : Firewall | Estado actual de ufw (idempotencia)] *****************
+ok: [192.168.100.45]
+
+TASK [common : Firewall | Permitir SSH (22/tcp) ANTES de habilitar (anti-lockout)] ***
+skipping: [192.168.100.45]
+
+TASK [common : CIS 4.1.3 | Política por defecto incoming = deny] ***************
+skipping: [192.168.100.45]
+
+TASK [common : CIS 4.1.4 | Política por defecto outgoing = allow] **************
+skipping: [192.168.100.45]
+
+TASK [common : CIS 4.1.5 | Política por defecto routed = deny] *****************
+skipping: [192.168.100.45]
+
+TASK [common : CIS 4.1.2 | ufw.service unmask + enabled + active] **************
+skipping: [192.168.100.45]
+
+TASK [common : CIS 4.1.2 | Habilitar ufw (--force enable, no interactivo)] *****
+skipping: [192.168.100.45]
+
+PLAY RECAP *********************************************************************
+192.168.100.45             : ok=3    changed=1    unreachable=0    failed=0    skipped=6    rescued=0    ignored=0   
+

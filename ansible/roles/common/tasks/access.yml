@@ -1,0 +1,97 @@
+---
+# CIS 5.x — Access, Authentication and Authorization
+# Varía por enforcement_level. Valores verificados contra CIS Debian 13 v1.0.0.
+
+# ----- SSH Server (5.1.x) -----
+- name: "CIS 5.1.1 | Permisos de /etc/ssh/sshd_config (0600 root:root)"
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config
+    owner: root
+    group: root
+    mode: "0600"
+  tags: [access, cis_5.1.1]
+
+# La VM no trae el Include de drop-ins; se asegura al inicio del archivo para que
+# 60-cis-hardening.conf se cargue y (primer valor gana) tenga precedencia.
+- name: "SSH | Asegurar Include de /etc/ssh/sshd_config.d al inicio"
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    line: "Include /etc/ssh/sshd_config.d/*.conf"
+    regexp: '^\s*Include\s+/etc/ssh/sshd_config\.d/\*\.conf'
+    insertbefore: BOF
+    firstmatch: true
+  notify: validate sshd config
+  tags: [access]
+
+- name: "CIS 5.1.x | Drop-in de configuración SSH endurecida"
+  ansible.builtin.template:
+    src: sshd_cis.conf.j2
+    dest: /etc/ssh/sshd_config.d/60-cis-hardening.conf
+    owner: root
+    group: root
+    mode: "0600"
+  notify: validate sshd config
+  tags:
+    - access
+    - cis_5.1.5    # Banner
+    - cis_5.1.7    # ClientAlive
+    - cis_5.1.10   # HostbasedAuthentication
+    - cis_5.1.11   # IgnoreRhosts
+    - cis_5.1.14   # LoginGraceTime
+    - cis_5.1.15   # LogLevel
+    - cis_5.1.17   # MaxAuthTries
+    - cis_5.1.20   # PermitEmptyPasswords
+    - cis_5.1.21   # PermitRootLogin
+    - cis_5.1.22   # PermitUserEnvironment
+
+# ----- Password aging (5.4.1.x — /etc/login.defs) -----
+- name: "CIS 5.4.1.1/.2/.3 | Política de expiración en /etc/login.defs"
+  ansible.builtin.lineinfile:
+    path: /etc/login.defs
+    regexp: "^#?\\s*{{ item.key }}\\b"
+    line: "{{ item.key }}\t{{ item.value }}"
+  loop:
+    - { key: "PASS_MAX_DAYS", value: "{{ cis_pass_max_days[enforcement_level] }}" }  # 5.4.1.1
+    - { key: "PASS_MIN_DAYS", value: "{{ cis_pass_min_days[enforcement_level] }}" }  # 5.4.1.2 (L2)
+    - { key: "PASS_WARN_AGE", value: "{{ cis_pass_warn_age }}" }                      # 5.4.1.3
+  loop_control:
+    label: "{{ item.key }} = {{ item.value }}"
+  tags: [access, cis_5.4.1.1, cis_5.4.1.2, cis_5.4.1.3]
+
+# ----- Inactive lock (5.4.1.5 — /etc/default/useradd, NO login.defs) -----
+- name: "CIS 5.4.1.5 | INACTIVE para nuevas cuentas (/etc/default/useradd)"
+  ansible.builtin.lineinfile:
+    path: /etc/default/useradd
+    regexp: '^#?\s*INACTIVE\s*='
+    line: "INACTIVE={{ cis_pass_inactive[enforcement_level] }}"
+  tags: [access, cis_5.4.1.5]
+
+# ----- PAM pwquality (5.3.3.2.x — /etc/security/pwquality.conf) -----
+- name: "CIS 5.3.3.2.2 | pwquality minlen"
+  ansible.builtin.lineinfile:
+    path: /etc/security/pwquality.conf
+    regexp: '^#?\s*minlen\s*='
+    line: "minlen = {{ cis_pwquality_minlen[enforcement_level] }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+  tags: [access, cis_5.3.3.2.2]
+
+- name: "CIS 5.3.3.2.3 | pwquality complexity (credits)"
+  ansible.builtin.lineinfile:
+    path: /etc/security/pwquality.conf
+    regexp: "^#?\\s*{{ item.key }}\\s*="
+    line: "{{ item.key }} = {{ item.value }}"
+    create: true
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - { key: "dcredit", value: "{{ cis_pwquality_dcredit }}" }
+    - { key: "ucredit", value: "{{ cis_pwquality_ucredit }}" }
+    - { key: "lcredit", value: "{{ cis_pwquality_lcredit }}" }
+    - { key: "ocredit", value: "{{ cis_pwquality_ocredit }}" }
+  loop_control:
+    label: "{{ item.key }} = {{ item.value }}"
+  tags: [access, cis_5.3.3.2.3]

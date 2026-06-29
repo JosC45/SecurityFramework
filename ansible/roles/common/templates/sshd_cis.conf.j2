@@ -1,0 +1,15 @@
+# {{ ansible_managed }}
+# Hardening Framework — CIS Debian 13 v1.0.0, SSH Server (5.1.x)
+# Drop-in: sshd usa "primer valor gana", y el Include de sshd_config.d va al
+# inicio, por lo que estos valores tienen precedencia. NO editar manualmente.
+LogLevel {{ cis_ssh_log_level[enforcement_level] }}
+MaxAuthTries {{ cis_ssh_max_auth_tries[enforcement_level] }}
+PermitRootLogin {{ cis_ssh_permit_root_login[enforcement_level] }}
+LoginGraceTime {{ cis_ssh_login_grace_time[enforcement_level] }}
+ClientAliveInterval {{ cis_ssh_client_alive_interval[enforcement_level] }}
+ClientAliveCountMax {{ cis_ssh_client_alive_count_max[enforcement_level] }}
+IgnoreRhosts yes
+HostbasedAuthentication no
+PermitEmptyPasswords no
+PermitUserEnvironment no
+Banner /etc/issue.net

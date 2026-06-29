@@ -1,0 +1,19 @@
+# VERIFICACIÓN — primer apply real (etiqueta 'filesystem', CIS 1.1.1.x)
+# Host: 192.168.100.45 (Debian 13 trixie, generic) | 2026-06-29
+
+RESULTADO: ÉXITO. Primer cambio de hardening real aplicado y verificado.
+
+1) Apply 1ª corrida ............ changed=1 failed=0  (archivo creado)
+2) Idempotencia 2ª corrida ..... changed=0 failed=0  (no reactúa) ✓
+3) Archivo en el host:
+   /etc/modprobe.d/cis-disabled-filesystems.conf  -rw-r--r-- root:root  547 bytes
+4) Bloqueo efectivo (modprobe -n -v => 'install /bin/false'):
+   cramfs   ✓   freevxfs ✓   hfs ✓   hfsplus ✓   jffs2 ✓   squashfs ✓   udf ✓
+   (jffs2/udf cargan 1 dependencia genérica -mtd, crc-itu-t- pero el módulo
+    objetivo termina en /bin/false => bloqueado)
+5) Ninguno de los 7 estaba cargado previamente (lsmod) => sin impacto en runtime.
+
+Artefactos relacionados:
+  reports/dryrun-filesystem_20260628_234709.txt        (simulación previa)
+  reports/apply-filesystem_20260628_235505.txt         (apply 1ª corrida)
+  reports/apply-filesystem-idempotencia_20260629_000126.txt (2ª corrida)

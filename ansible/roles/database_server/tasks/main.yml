@@ -1,0 +1,8 @@
+---
+# Rol database_server — ajustes específicos sobre 'common' para servidores de BD.
+# Auditd Grupo B EXCLUIDO: group_vars/database_server.yml mantiene
+# auditd_include_high_volume: false para no degradar el I/O de la base de datos.
+- name: "database_server | sin tasks adicionales en el MVP (auditd Grupo B excluido)"
+  ansible.builtin.debug:
+    msg: "Perfil database_server: Grupo B de auditd excluido (auditd_include_high_volume=false)."
+  tags: [database_server]

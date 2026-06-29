@@ -1,0 +1,37 @@
+# IDEMPOTENCIA — 2ª corrida de 'firewall' (manage_firewall=true)
+# Host: 192.168.100.45 | Fecha: 2026-06-29 01:25:56
+# Sospecha: 4.1.5 (deny routed) puede repetirse porque el status dice 'disabled (routed)'
+########################################################################
+
+PLAY [CIS Hardening Framework] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [192.168.100.45]
+
+TASK [common : CIS 4.1.1 | ufw instalado] **************************************
+ok: [192.168.100.45]
+
+TASK [common : Firewall | Estado actual de ufw (idempotencia)] *****************
+ok: [192.168.100.45]
+
+TASK [common : Firewall | Permitir SSH (22/tcp) ANTES de habilitar (anti-lockout)] ***
+skipping: [192.168.100.45]
+
+TASK [common : CIS 4.1.3 | Política por defecto incoming = deny] ***************
+skipping: [192.168.100.45]
+
+TASK [common : CIS 4.1.4 | Política por defecto outgoing = allow] **************
+skipping: [192.168.100.45]
+
+TASK [common : CIS 4.1.5 | Política por defecto routed = deny] *****************
+changed: [192.168.100.45]
+
+TASK [common : CIS 4.1.2 | ufw.service unmask + enabled + active] **************
+ok: [192.168.100.45]
+
+TASK [common : CIS 4.1.2 | Habilitar ufw (--force enable, no interactivo)] *****
+skipping: [192.168.100.45]
+
+PLAY RECAP *********************************************************************
+192.168.100.45             : ok=5    changed=1    unreachable=0    failed=0    skipped=4    rescued=0    ignored=0   
+

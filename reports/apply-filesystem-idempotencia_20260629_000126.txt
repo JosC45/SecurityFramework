@@ -1,0 +1,16 @@
+# IDEMPOTENCIA — 2ª corrida de la etiqueta 'filesystem'
+# Host: 192.168.100.45 (generic) | Fecha: 2026-06-29 00:01:26
+# Esperado: changed=0 (el archivo ya existe con el contenido correcto)
+########################################################################
+
+PLAY [CIS Hardening Framework] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [192.168.100.45]
+
+TASK [common : CIS 1.1.1.x | Deshabilitar filesystems no usados en /etc/modprobe.d] ***
+ok: [192.168.100.45]
+
+PLAY RECAP *********************************************************************
+192.168.100.45             : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

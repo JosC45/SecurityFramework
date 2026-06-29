@@ -1,0 +1,58 @@
+---
+# CIS 6.2.x — Logging and Auditing (auditd) — Level 2
+# Diferenciador del framework: las reglas varían por TIPO DE SERVIDOR.
+# Grupo A siempre; Grupo B (alto volumen) solo si auditd_include_high_volume = true.
+
+- name: "CIS 6.2.1.1 | auditd instalado"
+  ansible.builtin.apt:
+    name: auditd
+    state: present
+  tags: [logging, cis_6.2.1.1]
+
+- name: "CIS 6.2.1.2 | auditd habilitado y activo"
+  ansible.builtin.systemd:
+    name: auditd
+    enabled: true
+    state: started
+  tags: [logging, cis_6.2.1.2]
+
+# El directorio lo crea el paquete auditd; se asegura para que el template no falle.
+- name: "CIS 6.2.3.x | Asegurar /etc/audit/rules.d"
+  ansible.builtin.file:
+    path: /etc/audit/rules.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0750"
+  tags: [logging]
+
+- name: "CIS 6.2.3.x | Desplegar reglas de auditoría (Grupo A + Grupo B si aplica)"
+  ansible.builtin.template:
+    src: audit.rules.j2
+    dest: /etc/audit/rules.d/50-cis-hardening.rules
+    owner: root
+    group: root
+    mode: "0640"
+  notify: load audit rules
+  tags:
+    - logging
+    - cis_6.2.3.1
+    - cis_6.2.3.4
+    - cis_6.2.3.5
+    - cis_6.2.3.6
+    - cis_6.2.3.7
+    - cis_6.2.3.12
+    - cis_6.2.3.13
+    - cis_6.2.3.14
+    - cis_6.2.3.15
+    - cis_6.2.3.22
+    - cis_6.2.3.23
+    - cis_6.2.3.31
+    # Grupo B (solo web_server):
+    - cis_6.2.3.11
+    - cis_6.2.3.18
+    - cis_6.2.3.19
+    - cis_6.2.3.20
+    - cis_6.2.3.21
+    - cis_6.2.3.24
+    - cis_6.2.3.25

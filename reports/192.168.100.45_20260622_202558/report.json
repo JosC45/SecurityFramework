@@ -1,0 +1,107 @@
+{
+  "metadata": {
+    "host": "192.168.100.45",
+    "timestamp": "2026-06-22T20:25:58Z",
+    "server_type": "generic",
+    "enforcement_level": "hardening",
+    "manage_firewall": false,
+    "mode": "dry-run",
+    "framework_version": "0.1.0-mvp"
+  },
+  "lynis": {
+    "score_before": null,
+    "score_after": null,
+    "warnings_before": null,
+    "warnings_after": null,
+    "suggestions_before": null,
+    "suggestions_after": null
+  },
+  "summary": {
+    "changed": 9,
+    "ok": 7,
+    "skipped": 0,
+    "failed": 0
+  },
+  "changes": [
+    {
+      "control_id": "CIS-1.1.1.x",
+      "description": "Deshabilitar filesystems no usados en /etc/modprobe.d",
+      "status": "changed"
+    },
+    {
+      "control_id": "CIS-2.x",
+      "description": "Purgar servicios/clientes inseguros no usados",
+      "status": "ok"
+    },
+    {
+      "control_id": "CIS-3.3.1.x",
+      "description": "Aplicar parámetros de red seguros (sysctl IPv4)",
+      "status": "changed"
+    },
+    {
+      "control_id": "CIS-6.2.1.1",
+      "description": "auditd instalado",
+      "status": "ok"
+    },
+    {
+      "control_id": "CIS-6.2.1.2",
+      "description": "auditd habilitado y activo",
+      "status": "ok"
+    },
+    {
+      "control_id": "CIS-6.2.3.x",
+      "description": "Asegurar /etc/audit/rules.d",
+      "status": "ok"
+    },
+    {
+      "control_id": "CIS-6.2.3.x",
+      "description": "Desplegar reglas de auditoría (Grupo A + Grupo B si aplica)",
+      "status": "changed"
+    },
+    {
+      "control_id": "CIS-5.1.1",
+      "description": "Permisos de /etc/ssh/sshd_config (0600 root:root)",
+      "status": "changed"
+    },
+    {
+      "control_id": "CIS-5.1.x",
+      "description": "Drop-in de configuración SSH endurecida",
+      "status": "changed"
+    },
+    {
+      "control_id": "CIS-5.4.1.1/.2/.3",
+      "description": "Política de expiración en /etc/login.defs",
+      "status": "changed"
+    },
+    {
+      "control_id": "CIS-5.4.1.5",
+      "description": "INACTIVE para nuevas cuentas (/etc/default/useradd)",
+      "status": "changed"
+    },
+    {
+      "control_id": "CIS-5.3.3.2.2",
+      "description": "pwquality minlen",
+      "status": "changed"
+    },
+    {
+      "control_id": "CIS-5.3.3.2.3",
+      "description": "pwquality complexity (credits)",
+      "status": "changed"
+    },
+    {
+      "control_id": "CIS-7.1.x",
+      "description": "Permisos de archivos de cuentas",
+      "status": "ok"
+    },
+    {
+      "control_id": "CIS-7.2.5",
+      "description": "Detectar UIDs duplicados (solo reporte)",
+      "status": "ok"
+    },
+    {
+      "control_id": "CIS-7.2.5",
+      "description": "Reportar UIDs duplicados",
+      "status": "ok"
+    }
+  ]
+}

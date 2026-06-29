@@ -1,0 +1,20 @@
+# VERIFICACIÓN — apply real 'firewall' (CIS 4.1.x, ufw), compatibility/generic
+# Host: 192.168.100.45 (Debian 13 trixie) | 2026-06-29
+
+RESULTADO: ÉXITO. Última sección (mayor riesgo de lockout) aplicada SIN pérdida de acceso.
+
+1) Apply 1ª corrida ......... changed=7 failed=0 (instala ufw + 6 reglas, orden anti-lockout)
+2) PRUEBA DE ACCESO: conexión SSH NUEVA con firewall ACTIVO => LOGIN_OK como hydra. ✓
+3) ufw status verbose:
+     Status: active ; Default: deny (incoming), allow (outgoing), disabled (routed)
+     22/tcp ALLOW IN (IPv4 y v6)
+   Servicio ufw: active + enabled.
+4) DEFAULT_FORWARD_POLICY="DROP" en /etc/default/ufw (4.1.5 correcto; status muestra
+   'disabled (routed)' porque ip_forward=0, fijado en la sección network).
+
+BUG DE IDEMPOTENCIA ENCONTRADO Y CORREGIDO:
+  - 2ª corrida: 4.1.5 'deny routed' se repetía (changed=1) porque la guarda buscaba
+    'deny (routed)' en el status, que nunca aparece con ip_forward=0.
+  - FIX (tasks/firewall.yml): la guarda ahora también acepta 'disabled (routed)' como
+    conforme. 3ª corrida => changed=0 (idempotencia total). 
+  - Artefactos: apply-firewall-idempotencia_*.txt (bug) y -FIX_*.txt (corregido).

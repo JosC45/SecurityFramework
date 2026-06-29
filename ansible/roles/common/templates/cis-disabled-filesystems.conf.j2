@@ -1,0 +1,8 @@
+# {{ ansible_managed }}
+# Hardening Framework — CIS Debian 13 v1.0.0, 1.1.1.x
+# Deshabilita filesystems no usados. NO editar manualmente: gestionado por Ansible.
+# 'install <fs> /bin/false' impide cargar el módulo; 'blacklist <fs>' evita la auto-carga.
+{% for fs in cis_disabled_filesystems %}
+install {{ fs }} /bin/false
+blacklist {{ fs }}
+{% endfor %}

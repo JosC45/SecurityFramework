@@ -1,0 +1,18 @@
+---
+# Playbook principal del Hardening Framework.
+# Recibe extra-vars desde la CLI: server_type, enforcement_level (y manage_firewall).
+# Selecciona el grupo de hosts y los roles según el tipo de servidor.
+# El perfil 'generic' ejecuta únicamente el rol 'common' (ver DECISIONES TOMADAS).
+- name: CIS Hardening Framework
+  hosts: "{{ server_type | default('generic') }}"
+  become: true
+  # enforcement_level NO se define aquí: su default ('compatibility') vive en
+  # group_vars/all.yml y se sobreescribe con -e. Definirlo aquí como
+  # "{{ enforcement_level | default(...) }}" causaba recursión de plantilla.
+
+  roles:
+    - role: common
+    - role: web_server
+      when: server_type == 'web_server'
+    - role: database_server
+      when: server_type == 'database_server'

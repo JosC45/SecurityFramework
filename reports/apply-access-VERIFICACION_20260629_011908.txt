@@ -1,0 +1,23 @@
+# VERIFICACIÓN — apply real 'access' (SSH 5.1.x + login.defs + pwquality), compatibility/generic
+# Host: 192.168.100.45 (Debian 13 trixie) | 2026-06-29
+
+RESULTADO: ÉXITO. Sección de mayor riesgo (SSH) aplicada SIN pérdida de acceso.
+
+1) Apply 1ª corrida ......... changed=6 failed=0; handler 'validate sshd config' OK (sshd -t)
+2) Idempotencia 2ª corrida .. changed=0 failed=0 ✓ (handler no se dispara)
+3) PRUEBA DE ACCESO: conexión SSH NUEVA (sin multiplexing) como hydra => LOGIN_OK. ✓
+4) sshd -t => CONFIG VÁLIDA; servicio ssh = active.
+5) Valores efectivos (sshd -T):
+     pubkeyauthentication yes  (método de acceso intacto)
+     permitrootlogin without-password, maxauthtries 6, logingracetime 120,
+     clientaliveinterval 600, clientalivecountmax 3, permitemptypasswords no,
+     banner /etc/issue.net
+6) Cambios fuera de SSH:
+     login.defs: PASS_MAX_DAYS 99999->365, PASS_MIN_DAYS 0->1
+     /etc/default/useradd: INACTIVE -1->60
+     pwquality.conf: minlen=8, dcredit/ucredit/lcredit/ocredit=-1
+   sshd_config perms 0644->0600.
+
+Nota: el drop-in NO toca PasswordAuthentication/PubkeyAuthentication/Port/AllowUsers,
+por lo que el acceso por clave de un usuario normal nunca estuvo en riesgo. sshd -t como
+red de seguridad + reload (SIGHUP, no corta sesiones) funcionaron como se diseñó.

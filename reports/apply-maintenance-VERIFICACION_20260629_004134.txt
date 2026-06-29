@@ -1,0 +1,14 @@
+# VERIFICACIÓN — apply real 'maintenance' (CIS 7.1.x permisos + 7.2.5 UIDs), compatibility
+# Host: 192.168.100.45 (Debian 13 trixie, generic) | 2026-06-29
+
+RESULTADO: HOST YA CUMPLÍA (changed=0 failed=0). Compliance + idempotencia demostradas.
+
+Permisos verificados en vivo (stat):
+  /etc/passwd   644  root:root      ✓
+  /etc/group    644  root:root      ✓
+  /etc/shadow   640  root:shadow    ✓
+  /etc/gshadow  640  root:shadow    ✓
+UIDs duplicados (getent passwd | cut -d: -f3 | sort -n | uniq -d): ninguno ✓
+
+Nota: como el sistema partía ya conforme, no hubo cambios; el control los habría
+corregido si difirieran (idempotente por diseño con ansible.builtin.file).

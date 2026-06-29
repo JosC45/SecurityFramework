@@ -1,0 +1,22 @@
+---
+# CIS 1.1.1.x — Filesystem Configuration
+# Igual en compatibility y hardening (bajo riesgo de romper servicios).
+# Se implementa como UN solo task con template (más limpio y mantenible que
+# un task por filesystem), iterando sobre cis_disabled_filesystems (group_vars).
+
+- name: "CIS 1.1.1.x | Deshabilitar filesystems no usados en /etc/modprobe.d"
+  ansible.builtin.template:
+    src: cis-disabled-filesystems.conf.j2
+    dest: /etc/modprobe.d/cis-disabled-filesystems.conf
+    owner: root
+    group: root
+    mode: "0644"
+  tags:
+    - filesystem
+    - cis_1.1.1.1   # cramfs
+    - cis_1.1.1.2   # freevxfs
+    - cis_1.1.1.3   # hfs
+    - cis_1.1.1.4   # hfsplus
+    - cis_1.1.1.5   # jffs2
+    - cis_1.1.1.7   # squashfs
+    - cis_1.1.1.8   # udf

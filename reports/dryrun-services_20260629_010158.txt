@@ -1,0 +1,17 @@
+# Dry-run (--check --diff) de la etiqueta 'services' (apt purge CIS 2.1.20/2.2.x)
+# Host: 192.168.100.45 (generic) | Fecha: 2026-06-29 01:01:58
+# NO se aplica ningún cambio; solo simulación.
+########################################################################
+
+
+PLAY [CIS Hardening Framework] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [192.168.100.45]
+
+TASK [common : CIS 2.x | Purgar servicios/clientes inseguros no usados] ********
+ok: [192.168.100.45]
+
+PLAY RECAP *********************************************************************
+192.168.100.45             : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

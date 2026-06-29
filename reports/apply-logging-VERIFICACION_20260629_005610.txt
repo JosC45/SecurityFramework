@@ -1,0 +1,15 @@
+# VERIFICACIÓN — apply real 'logging' (auditd CIS 6.2.3.x, Grupo A), compatibility/generic
+# Host: 192.168.100.45 (Debian 13 trixie) | 2026-06-29
+
+RESULTADO: ÉXITO.
+
+1) Apply 1ª corrida ........ changed=2 (archivo + handler augenrules --load) failed=0
+2) Idempotencia 2ª corrida . changed=0 failed=0 ✓  (handler NO se dispara: notify-gated)
+3) Archivo: /etc/audit/rules.d/50-cis-hardening.rules  root:root 640  2088 B
+4) Reglas CARGADAS en kernel (auditctl -l): 21 reglas. Claves:
+     identity=5  system-locale=5  time-change=3  session=3  logins=2  scope=2  kernel_modules=1
+   => exactamente el Grupo A. Grupo B AUSENTE (correcto para perfil generic).
+5) auditd: active + enabled.
+
+NOTA (corrección): el handler 'load audit rules' es idempotente porque está atado al
+notify del template; si las reglas no cambian, NO recarga. (Antes se creyó lo contrario.)

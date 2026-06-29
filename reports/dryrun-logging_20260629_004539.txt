@@ -1,0 +1,68 @@
+# Dry-run (--check --diff) de la etiqueta 'logging' (auditd CIS 6.2.3.x, Grupo A)
+# Host: 192.168.100.45 (generic) | Fecha: 2026-06-29 00:45:39
+# NO se aplica ningún cambio; solo simulación.
+########################################################################
+
+
+PLAY [CIS Hardening Framework] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [192.168.100.45]
+
+TASK [common : CIS 6.2.1.1 | auditd instalado] *********************************
+ok: [192.168.100.45]
+
+TASK [common : CIS 6.2.1.2 | auditd habilitado y activo] ***********************
+ok: [192.168.100.45]
+
+TASK [common : CIS 6.2.3.x | Asegurar /etc/audit/rules.d] **********************
+ok: [192.168.100.45]
+
+TASK [common : CIS 6.2.3.x | Desplegar reglas de auditoría (Grupo A + Grupo B si aplica)] ***
+--- before
++++ after: /home/Zeratul/.ansible/tmp/ansible-local-11378idrjnhqf/tmpz4yacbao/audit.rules.j2
+@@ -0,0 +1,35 @@
++# Ansible managed
++# Hardening Framework — CIS Debian 13 v1.0.0, sección 6.2.3.x (Level 2)
++# Reglas cargadas con 'augenrules --load'. NO editar manualmente.
++# Grupo A (común) — todos los perfiles:
++## 6.2.3.4 time-change
++-a always,exit -F arch=b64 -S adjtimex,settimeofday -k time-change
++-a always,exit -F arch=b64 -S clock_settime -F a0=0x0 -k time-change
++-a always,exit -F arch=b64 -S all -F path=/etc/localtime -F perm=wa -k time-change
++## 6.2.3.5 system-locale
++-a always,exit -F arch=b64 -S sethostname,setdomainname -k system-locale
++## 6.2.3.6 issue
++-a always,exit -F arch=b64 -S all -F path=/etc/issue -F perm=wa -k system-locale
++-a always,exit -F arch=b64 -S all -F path=/etc/issue.net -F perm=wa -k system-locale
++## 6.2.3.7 hosts/hostname
++-a always,exit -F arch=b64 -S all -F path=/etc/hosts -F perm=wa -k system-locale
++-a always,exit -F arch=b64 -S all -F path=/etc/hostname -F perm=wa -k system-locale
++## 6.2.3.1 sudoers (scope)
++-a always,exit -F arch=b64 -S all -F path=/etc/sudoers -F perm=wa -k scope
++-a always,exit -F arch=b64 -S all -F dir=/etc/sudoers.d -F perm=wa -k scope
++## 6.2.3.12-15 identity
++-a always,exit -F arch=b64 -S all -F path=/etc/group -F perm=wa -k identity
++-a always,exit -F arch=b64 -S all -F path=/etc/passwd -F perm=wa -k identity
++-a always,exit -F arch=b64 -S all -F path=/etc/gshadow -F perm=wa -k identity
++-a always,exit -F arch=b64 -S all -F path=/etc/shadow -F perm=wa -k identity
++-a always,exit -F arch=b64 -S all -F path=/etc/security/opasswd -F perm=wa -k identity
++## 6.2.3.22 session
++-a always,exit -F arch=b64 -S all -F path=/var/run/utmp -F perm=wa -k session
++-a always,exit -F arch=b64 -S all -F path=/var/log/wtmp -F perm=wa -k session
++-a always,exit -F arch=b64 -S all -F path=/var/log/btmp -F perm=wa -k session
++## 6.2.3.23 logins
++-a always,exit -F arch=b64 -S all -F path=/var/log/lastlog -F perm=wa -k logins
++-a always,exit -F arch=b64 -S all -F path=/var/run/faillock -F perm=wa -k logins
++## 6.2.3.31 kernel modules
++-a always,exit -F arch=b64 -S all -F path=/usr/bin/kmod -F perm=x -F auid>=1000 -F auid!=unset -k kernel_modules
++
+
+changed: [192.168.100.45]
+
+RUNNING HANDLER [common : load audit rules] ************************************
+skipping: [192.168.100.45]
+
+PLAY RECAP *********************************************************************
+192.168.100.45             : ok=5    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+

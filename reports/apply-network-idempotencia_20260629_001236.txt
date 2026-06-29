@@ -1,0 +1,33 @@
+# IDEMPOTENCIA — 2ª corrida de la etiqueta 'network'
+# Host: 192.168.100.45 (generic) | Fecha: 2026-06-29 00:12:36
+# Esperado: changed=0 (sysctl ya en los valores correctos)
+########################################################################
+
+PLAY [CIS Hardening Framework] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [192.168.100.45]
+
+TASK [common : CIS 3.3.1.x | Aplicar parámetros de red seguros (sysctl IPv4)] ***
+ok: [192.168.100.45] => (item=net.ipv4.ip_forward = 0)
+ok: [192.168.100.45] => (item=net.ipv4.conf.all.send_redirects = 0)
+ok: [192.168.100.45] => (item=net.ipv4.conf.default.send_redirects = 0)
+ok: [192.168.100.45] => (item=net.ipv4.icmp_echo_ignore_broadcasts = 1)
+ok: [192.168.100.45] => (item=net.ipv4.conf.all.accept_redirects = 0)
+ok: [192.168.100.45] => (item=net.ipv4.conf.default.accept_redirects = 0)
+ok: [192.168.100.45] => (item=net.ipv4.conf.all.secure_redirects = 0)
+ok: [192.168.100.45] => (item=net.ipv4.conf.default.secure_redirects = 0)
+ok: [192.168.100.45] => (item=net.ipv4.conf.all.accept_source_route = 0)
+ok: [192.168.100.45] => (item=net.ipv4.conf.default.accept_source_route = 0)
+ok: [192.168.100.45] => (item=net.ipv4.conf.all.log_martians = 1)
+ok: [192.168.100.45] => (item=net.ipv4.conf.default.log_martians = 1)
+ok: [192.168.100.45] => (item=net.ipv4.tcp_syncookies = 1)
+
+TASK [common : FRAMEWORK | Deshabilitar IPv6 (extensión fuera de CIS, según enforcement_level)] ***
+ok: [192.168.100.45] => (item=net.ipv6.conf.all.disable_ipv6)
+ok: [192.168.100.45] => (item=net.ipv6.conf.default.disable_ipv6)
+ok: [192.168.100.45] => (item=net.ipv6.conf.lo.disable_ipv6)
+
+PLAY RECAP *********************************************************************
+192.168.100.45             : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

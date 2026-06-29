@@ -1,0 +1,27 @@
+# COMPARATIVA LYNIS — antes vs después del hardening (nivel compatibility / generic)
+# Host: 192.168.100.45 (Debian 13 trixie) | 2026-06-29
+
+                        ANTES (baseline)    DESPUÉS (post-hardening)
+hardening_index                64                     68         (+4)
+warnings                        1                      1
+suggestions                    48                     46         (-2)
+
+SUGERENCIAS RESUELTAS POR EL HARDENING (dentro de scope MVP):
+  ACCT-9630  auditd con ruleset vacío   -> RESUELTO (sección logging: 21 reglas activas)
+  AUTH-9286  password max age login.defs-> RESUELTO (sección access)
+  AUTH-9286  password min age login.defs-> RESUELTO (sección access)
+  PROC-3614  procesos esperando IO      -> incidental
+
+POR QUÉ EL DELTA ES MODESTO (defendible ante jurado):
+  1. Nivel aplicado = compatibility (relajado por diseño). 'hardening' subiría más.
+  2. Lynis evalúa MUCHO más que el alcance del MVP (CIS L1 + L2 selectos). Las
+     sugerencias restantes son FUERA DE ALCANCE declarado: fail2ban, password GRUB,
+     antimalware, USB storage guard, libpam-tmpdir, needrestart.
+  3. Algunos controles (módulos deshabilitados, sysctl) terminan de asentarse tras reboot.
+
+CAMBIOS REALES NO TOTALMENTE REFLEJADOS EN EL ÍNDICE pero verificados:
+  - Firewall ufw: de inexistente -> activo (deny incoming, 22/tcp allow).
+  - auditd: de 0 -> 21 reglas en kernel.
+  - SSH endurecido (drop-in 5.1.x), pwquality, INACTIVE, permisos.
+
+Artefactos: reports/lynis-baseline_* y reports/lynis-posthardening_*

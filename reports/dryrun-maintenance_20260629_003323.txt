@@ -1,0 +1,28 @@
+# Dry-run (--check --diff) de la etiqueta 'maintenance' (CIS 7.1.x permisos + 7.2.5 UIDs dup)
+# Host: 192.168.100.45 (generic) | Fecha: 2026-06-29 00:33:23
+# NO se aplica ningún cambio; solo simulación.
+########################################################################
+
+
+PLAY [CIS Hardening Framework] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [192.168.100.45]
+
+TASK [common : CIS 7.1.x | Permisos de archivos de cuentas] ********************
+ok: [192.168.100.45] => (item=/etc/passwd (0644))
+ok: [192.168.100.45] => (item=/etc/group (0644))
+ok: [192.168.100.45] => (item=/etc/shadow (0640))
+ok: [192.168.100.45] => (item=/etc/gshadow (0640))
+
+TASK [common : CIS 7.2.5 | Detectar UIDs duplicados (solo reporte)] ************
+ok: [192.168.100.45]
+
+TASK [common : CIS 7.2.5 | Reportar UIDs duplicados] ***************************
+ok: [192.168.100.45] => {
+    "msg": "Sin UIDs duplicados."
+}
+
+PLAY RECAP *********************************************************************
+192.168.100.45             : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
